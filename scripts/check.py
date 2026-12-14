@@ -17,7 +17,7 @@ INDEX = os.path.join(ROOT, "index.html")
 REQUIRED_IDS = ["linkedin", "top", "offer", "use-cases", "about", "testimonials", "contact"]
 ORDERED_IDS = ["offer", "use-cases", "about", "contact"]
 CAROUSEL = os.path.join(ROOT, "carousel.js")
-FORBIDDEN_NAMES = ["michael fisher", "shira livne"]
+FORBIDDEN_NAMES = ["michael fisher", "shira livne", "ibitayo abiodun"]
 FORBIDDEN_TERMS = ["€", "price", "fractional", "me@adriantineo.com"]
 LINKEDIN_URL = "https://www.linkedin.com/in/adriantineo/"
 MAILTO = "mailto:adrian@adriantineo.com"
@@ -68,6 +68,48 @@ class Page(HTMLParser):
                 collector.append(data)
 
 
+STYLE = os.path.join(ROOT, "style.css")
+FONT_SIZES = {"xs", "sm", "base", "md", "lg", "xl"}
+
+
+def check_typography(html_text, errors):
+    """Enforce DESIGN.md: one font family, the type scale, two weights."""
+    import re
+    with open(STYLE, encoding="utf-8") as f:
+        css = f.read()
+    root, _, rest = css.partition("--tracking:")
+    rest = rest.split(";", 1)[1] if ";" in rest else rest
+    # Tokens: exactly the six sizes, defined in :root (breakpoints may redefine them).
+    defined = set(re.findall(r"--fs-([a-z]+)\s*:", css))
+    if defined != FONT_SIZES:
+        errors.append("type scale must define exactly --fs-%s, found %s"
+                      % ("/".join(sorted(FONT_SIZES)), sorted(defined)))
+    for v in re.findall(r"font-size\s*:\s*([^;}]+)", rest):
+        m = re.fullmatch(r"var\(--fs-([a-z]+)\)", v.strip())
+        if not m or m.group(1) not in FONT_SIZES:
+            errors.append("font-size must use a --fs-* token, found: %s" % v.strip())
+    for v in re.findall(r"font-weight\s*:\s*([^;}]+)", rest):
+        if v.strip() not in ("var(--fw-regular)", "var(--fw-bold)"):
+            errors.append("font-weight must be --fw-regular or --fw-bold, found: %s" % v.strip())
+    if re.search(r"font-style\s*:\s*(italic|oblique)", css):
+        errors.append("no italic or oblique text")
+    families = re.findall(r"font-family\s*:\s*([^;}]+)", css)
+    if families != ["var(--font)"]:
+        errors.append("font-family is set once, on body, as var(--font); found %s" % families)
+    for v in re.findall(r"letter-spacing\s*:\s*([^;}]+)", rest):
+        if v.strip() != "var(--tracking)":
+            errors.append("letter-spacing must be var(--tracking), found: %s" % v.strip())
+    # No type styling outside the stylesheet.
+    if re.search(r'style="[^"]*font', html_text):
+        errors.append("index.html sets fonts in an inline style")
+    with open(CAROUSEL, encoding="utf-8") as f:
+        if re.search(r"\.style\.font|fontSize|fontWeight", f.read()):
+            errors.append("carousel.js sets fonts in code")
+    m = re.search(r"fonts\.googleapis\.com/css2\?family=Inter:wght@([0-9;]+)", html_text)
+    if m and m.group(1) != "400;700":
+        errors.append("Google Fonts must load Inter 400;700 only, found %s" % m.group(1))
+
+
 def main():
     errors = []
     if not os.path.isfile(INDEX):
@@ -100,8 +142,8 @@ def main():
         errors.append("expected exactly one <h1>, found %d" % h1s)
 
     # Testimonials.
-    if len(page.testimonials) != 6:
-        errors.append("expected 6 li.testimonial elements, found %d" % len(page.testimonials))
+    if len(page.testimonials) != 5:
+        errors.append("expected 5 li.testimonial elements, found %d" % len(page.testimonials))
     for n, t in enumerate(page.testimonials, 1):
         for name in FORBIDDEN_NAMES:
             if name in t.lower():
@@ -162,6 +204,9 @@ def main():
         with open(CAROUSEL, encoding="utf-8") as f:
             if "setInterval" in f.read():
                 errors.append("carousel.js must not use setInterval (no auto-advance)")
+
+    with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+        check_typography(f.read(), errors)
 
     if errors:
         for e in errors:
