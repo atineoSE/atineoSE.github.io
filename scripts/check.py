@@ -99,6 +99,13 @@ def check_typography(html_text, errors):
     for v in re.findall(r"letter-spacing\s*:\s*([^;}]+)", rest):
         if v.strip() != "var(--tracking)":
             errors.append("letter-spacing must be var(--tracking), found: %s" % v.strip())
+    # One uppercase style: text-transform appears once, with the base size.
+    upper = re.findall(r"([^{}]+)\{([^{}]*text-transform\s*:\s*uppercase[^{}]*)\}", css)
+    if len(upper) != 1:
+        errors.append("all-caps text must share one rule; found %d uppercase rules" % len(upper))
+    elif "var(--fs-base)" not in upper[0][1]:
+        errors.append("the uppercase rule must use var(--fs-base)")
+
     # No type styling outside the stylesheet.
     if re.search(r'style="[^"]*font', html_text):
         errors.append("index.html sets fonts in an inline style")

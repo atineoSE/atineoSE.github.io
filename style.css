@@ -15,7 +15,7 @@
   --font: "Avenir Next", "Inter", "Helvetica Neue", Arial, sans-serif;
 
   /* Type scale: the only font sizes allowed. See DESIGN.md. */
-  --fs-xs: 0.8rem;    /* labels, small print */
+  --fs-xs: 0.8rem;    /* small print */
   --fs-sm: 0.9rem;    /* secondary text in cards */
   --fs-base: 1.0625rem; /* body text, quotes */
   --fs-md: 1.2rem;    /* card titles, header line */
@@ -103,10 +103,6 @@ ul, ol { padding: 0; list-style: none; }
 .role {
   margin-top: 6px;
   color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
 }
 
 .header-line {
@@ -173,16 +169,19 @@ ul, ol { padding: 0; list-style: none; }
 .section { padding: 56px 0; }
 .section-tint { background: var(--tint); }
 
+/* The one uppercase style. Every all-caps line uses it; only the colour changes
+   with the background (accent on dark, deep on light). See DESIGN.md. */
+.role,
 .eyebrow,
 .label {
-  color: var(--deep);
   text-transform: uppercase;
   letter-spacing: var(--tracking);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-base);
   font-weight: var(--fw-bold);
 }
 
-.eyebrow { font-size: var(--fs-base); }
+.eyebrow,
+.label { color: var(--deep); }
 
 .label { margin: 40px 0 14px; }
 .wrap > .label:first-child { margin-top: 0; }

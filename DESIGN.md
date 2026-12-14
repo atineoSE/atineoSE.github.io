@@ -16,9 +16,9 @@ nearest one.
 
 | Token | Mobile | Desktop (860px+) | Use |
 |---|---|---|---|
-| `--fs-xs` | 0.8rem | 0.8rem | Uppercase labels, role, credential small line, copyright |
+| `--fs-xs` | 0.8rem | 0.8rem | Credential small line, card notes, copyright |
 | `--fs-sm` | 0.9rem | 0.9rem | Secondary text in cards: step text, testimonial names, "Coming soon" |
-| `--fs-base` | 1.0625rem | 1.125rem | Body text, testimonial quotes, the uppercase line above the page title |
+| `--fs-base` | 1.0625rem | 1.125rem | Body text, testimonial quotes, every all-caps line |
 | `--fs-md` | 1.2rem | 1.2rem | Card titles, credential big line, the header line |
 | `--fs-lg` | 1.5rem | 1.5rem | Contact line, carousel arrows |
 | `--fs-xl` | 2.1rem | 2.8rem | Page title (`h1`) and the name in the header |
@@ -28,8 +28,10 @@ names and buttons. No 500 or 600.
 
 **No italics.** Quotes are set upright, in quotation marks.
 
-**One letter-spacing.** `--tracking` (0.14em), only on uppercase labels and the role
-line.
+**One all-caps style.** Every uppercase line — the role under the name, the line above
+the page title, the section labels — shares one rule: `--fs-base`, `--fw-bold`,
+`--tracking` (0.14em). Only the colour changes: accent on dark, deep on light.
+`--tracking` is used nowhere else.
 
 ## Colour
 
