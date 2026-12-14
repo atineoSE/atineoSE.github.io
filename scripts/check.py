@@ -16,7 +16,7 @@ INDEX = os.path.join(ROOT, "index.html")
 
 REQUIRED_IDS = ["linkedin", "top", "offer", "use-cases", "about", "testimonials", "contact"]
 ORDERED_IDS = ["offer", "use-cases", "about", "contact"]
-LOCAL_EXCEPTIONS = {"carousel.js"}
+CAROUSEL = os.path.join(ROOT, "carousel.js")
 FORBIDDEN_NAMES = ["michael fisher", "shira livne"]
 FORBIDDEN_TERMS = ["€", "price", "fractional", "me@adriantineo.com"]
 LINKEDIN_URL = "https://www.linkedin.com/in/adriantineo/"
@@ -124,8 +124,6 @@ def main():
             if not url or low.startswith(("http", "mailto:", "#", "//", "data:", "tel:")):
                 continue
             path = unquote(urlsplit(url).path)
-            if path in LOCAL_EXCEPTIONS:
-                continue
             target = os.path.join(ROOT, path.lstrip("/"))
             if path.endswith("/"):
                 target = os.path.join(target, "index.html")
@@ -156,6 +154,14 @@ def main():
         errors.append('no <a id="linkedin"> link')
     elif linkedin[0] != LINKEDIN_URL:
         errors.append('LinkedIn link points to "%s", expected "%s"' % (linkedin[0], LINKEDIN_URL))
+
+    # Carousel script exists and never auto-advances.
+    if not os.path.isfile(CAROUSEL):
+        errors.append("carousel.js not found")
+    else:
+        with open(CAROUSEL, encoding="utf-8") as f:
+            if "setInterval" in f.read():
+                errors.append("carousel.js must not use setInterval (no auto-advance)")
 
     if errors:
         for e in errors:

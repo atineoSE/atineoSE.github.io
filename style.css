@@ -411,3 +411,119 @@ h1 {
   .section { padding: 72px 0; }
   .linkedin { top: 16px; right: 16px; width: 40px; height: 40px; }
 }
+
+/* Testimonials carousel (added by carousel.js; the no-JS list is untouched) */
+.is-carousel .carousel-viewport {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.is-carousel .testimonials-track {
+  position: relative;
+  display: flex;
+  align-items: stretch; /* every card as tall as the tallest: no page jump */
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: transform 0.4s ease;
+  will-change: transform;
+}
+
+.is-carousel.is-resizing .testimonials-track { transition: none; }
+
+.is-carousel .testimonial {
+  flex: 0 0 100%;
+  min-width: 0;
+  transition: opacity 0.4s ease;
+}
+
+.is-carousel .testimonial[aria-hidden="true"] { opacity: 0.4; }
+
+.is-carousel .carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.is-carousel .carousel-prev,
+.is-carousel .carousel-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--deep);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--deep);
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.is-carousel .carousel-prev:hover,
+.is-carousel .carousel-next:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--dark);
+}
+
+.is-carousel .carousel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.is-carousel .carousel-dot {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.is-carousel .carousel-dot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--line);
+  border: 1px solid var(--muted);
+}
+
+.is-carousel .carousel-dot:hover::before { background: var(--accent); }
+
+.is-carousel .carousel-dot[aria-current="true"]::before {
+  background: var(--deep);
+  border-color: var(--deep);
+  transform: scale(1.2);
+}
+
+.is-carousel .carousel-prev:focus-visible,
+.is-carousel .carousel-next:focus-visible,
+.is-carousel .carousel-dot:focus-visible {
+  outline: 3px solid var(--dark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--accent);
+}
+
+@media (min-width: 900px) {
+  .is-carousel .testimonial { flex-basis: calc((100% - 16px) / 2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-carousel .testimonials-track,
+  .is-carousel .testimonial { transition: none; }
+}
